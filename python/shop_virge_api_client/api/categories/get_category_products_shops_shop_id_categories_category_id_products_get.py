@@ -8,6 +8,7 @@ import httpx
 from ... import errors
 from ...client import AuthenticatedClient, Client
 from ...models.http_validation_error import HTTPValidationError
+from ...models.product_with_attributes import ProductWithAttributes
 from ...types import UNSET, Response, Unset
 
 
@@ -90,7 +91,17 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> HTTPValidationError | None:
+) -> HTTPValidationError | list[ProductWithAttributes] | None:
+    if response.status_code == 200:
+        response_200 = []
+        _response_200 = response.json()
+        for response_200_item_data in _response_200:
+            response_200_item = ProductWithAttributes.from_dict(response_200_item_data)
+
+            response_200.append(response_200_item)
+
+        return response_200
+
     if response.status_code == 422:
         response_422 = HTTPValidationError.from_dict(response.json())
 
@@ -104,7 +115,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[HTTPValidationError]:
+) -> Response[HTTPValidationError | list[ProductWithAttributes]]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -126,7 +137,7 @@ def sync_detailed(
     limit: int | Unset = 100,
     filter_: list[str] | Unset = UNSET,
     sort: list[str] | Unset = UNSET,
-) -> Response[HTTPValidationError]:
+) -> Response[HTTPValidationError | list[ProductWithAttributes]]:
     """List products in a category with attribute filters
 
      Fetch products in a category along with their attributes. Supports attribute-based filtering.
@@ -157,7 +168,7 @@ def sync_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[HTTPValidationError]
+        Response[HTTPValidationError | list[ProductWithAttributes]]
     """
 
     kwargs = _get_kwargs(
@@ -193,7 +204,7 @@ def sync(
     limit: int | Unset = 100,
     filter_: list[str] | Unset = UNSET,
     sort: list[str] | Unset = UNSET,
-) -> HTTPValidationError | None:
+) -> HTTPValidationError | list[ProductWithAttributes] | None:
     """List products in a category with attribute filters
 
      Fetch products in a category along with their attributes. Supports attribute-based filtering.
@@ -224,7 +235,7 @@ def sync(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        HTTPValidationError
+        HTTPValidationError | list[ProductWithAttributes]
     """
 
     return sync_detailed(
@@ -255,7 +266,7 @@ async def asyncio_detailed(
     limit: int | Unset = 100,
     filter_: list[str] | Unset = UNSET,
     sort: list[str] | Unset = UNSET,
-) -> Response[HTTPValidationError]:
+) -> Response[HTTPValidationError | list[ProductWithAttributes]]:
     """List products in a category with attribute filters
 
      Fetch products in a category along with their attributes. Supports attribute-based filtering.
@@ -286,7 +297,7 @@ async def asyncio_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[HTTPValidationError]
+        Response[HTTPValidationError | list[ProductWithAttributes]]
     """
 
     kwargs = _get_kwargs(
@@ -320,7 +331,7 @@ async def asyncio(
     limit: int | Unset = 100,
     filter_: list[str] | Unset = UNSET,
     sort: list[str] | Unset = UNSET,
-) -> HTTPValidationError | None:
+) -> HTTPValidationError | list[ProductWithAttributes] | None:
     """List products in a category with attribute filters
 
      Fetch products in a category along with their attributes. Supports attribute-based filtering.
@@ -351,7 +362,7 @@ async def asyncio(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        HTTPValidationError
+        HTTPValidationError | list[ProductWithAttributes]
     """
 
     return (

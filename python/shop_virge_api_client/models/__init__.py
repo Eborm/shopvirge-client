@@ -128,6 +128,26 @@ from .product_update_image_3_type_0 import ProductUpdateImage3Type0
 from .product_update_image_4_type_0 import ProductUpdateImage4Type0
 from .product_update_image_5_type_0 import ProductUpdateImage5Type0
 from .product_update_image_6_type_0 import ProductUpdateImage6Type0
+from .product_with_attributes import ProductWithAttributes
+from .product_with_default_price import ProductWithDefaultPrice
+from .product_with_default_price_image_1_type_0 import (
+    ProductWithDefaultPriceImage1Type0,
+)
+from .product_with_default_price_image_2_type_0 import (
+    ProductWithDefaultPriceImage2Type0,
+)
+from .product_with_default_price_image_3_type_0 import (
+    ProductWithDefaultPriceImage3Type0,
+)
+from .product_with_default_price_image_4_type_0 import (
+    ProductWithDefaultPriceImage4Type0,
+)
+from .product_with_default_price_image_5_type_0 import (
+    ProductWithDefaultPriceImage5Type0,
+)
+from .product_with_default_price_image_6_type_0 import (
+    ProductWithDefaultPriceImage6Type0,
+)
 from .product_with_details_and_prices import ProductWithDetailsAndPrices
 from .product_with_details_and_prices_image_1_type_0 import (
     ProductWithDetailsAndPricesImage1Type0,
@@ -298,6 +318,14 @@ __all__ = (
     "ProductUpdateImage4Type0",
     "ProductUpdateImage5Type0",
     "ProductUpdateImage6Type0",
+    "ProductWithAttributes",
+    "ProductWithDefaultPrice",
+    "ProductWithDefaultPriceImage1Type0",
+    "ProductWithDefaultPriceImage2Type0",
+    "ProductWithDefaultPriceImage3Type0",
+    "ProductWithDefaultPriceImage4Type0",
+    "ProductWithDefaultPriceImage5Type0",
+    "ProductWithDefaultPriceImage6Type0",
     "ProductWithDetailsAndPrices",
     "ProductWithDetailsAndPricesImage1Type0",
     "ProductWithDetailsAndPricesImage2Type0",

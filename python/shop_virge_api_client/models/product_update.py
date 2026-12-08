@@ -42,7 +42,7 @@ class ProductUpdate:
         discounted_from (datetime.datetime | None | Unset):
         discounted_to (datetime.datetime | None | Unset):
         order_number (int | None | Unset):
-        stock (int | None | Unset):  Default: 1.
+        stock (int | None | Unset):
         sku (None | str | Unset):
         image_1 (None | ProductUpdateImage1Type0 | str | Unset):
         image_2 (None | ProductUpdateImage2Type0 | str | Unset):
@@ -69,7 +69,7 @@ class ProductUpdate:
     discounted_from: datetime.datetime | None | Unset = UNSET
     discounted_to: datetime.datetime | None | Unset = UNSET
     order_number: int | None | Unset = UNSET
-    stock: int | None | Unset = 1
+    stock: int | None | Unset = UNSET
     sku: None | str | Unset = UNSET
     image_1: None | ProductUpdateImage1Type0 | str | Unset = UNSET
     image_2: None | ProductUpdateImage2Type0 | str | Unset = UNSET

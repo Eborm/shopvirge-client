@@ -8,6 +8,7 @@ import httpx
 from ... import errors
 from ...client import AuthenticatedClient, Client
 from ...models.http_validation_error import HTTPValidationError
+from ...models.product_with_attributes import ProductWithAttributes
 from ...types import Response
 
 
@@ -29,7 +30,12 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> HTTPValidationError | None:
+) -> HTTPValidationError | ProductWithAttributes | None:
+    if response.status_code == 200:
+        response_200 = ProductWithAttributes.from_dict(response.json())
+
+        return response_200
+
     if response.status_code == 422:
         response_422 = HTTPValidationError.from_dict(response.json())
 
@@ -43,7 +49,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[HTTPValidationError]:
+) -> Response[HTTPValidationError | ProductWithAttributes]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -57,7 +63,7 @@ def sync_detailed(
     product_id: UUID,
     *,
     client: AuthenticatedClient | Client,
-) -> Response[HTTPValidationError]:
+) -> Response[HTTPValidationError | ProductWithAttributes]:
     """Get product with attributes
 
      Retrieve a single product together with its assigned attribute values (e.g. size, color). Public
@@ -72,7 +78,7 @@ def sync_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[HTTPValidationError]
+        Response[HTTPValidationError | ProductWithAttributes]
     """
 
     kwargs = _get_kwargs(
@@ -92,7 +98,7 @@ def sync(
     product_id: UUID,
     *,
     client: AuthenticatedClient | Client,
-) -> HTTPValidationError | None:
+) -> HTTPValidationError | ProductWithAttributes | None:
     """Get product with attributes
 
      Retrieve a single product together with its assigned attribute values (e.g. size, color). Public
@@ -107,7 +113,7 @@ def sync(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        HTTPValidationError
+        HTTPValidationError | ProductWithAttributes
     """
 
     return sync_detailed(
@@ -122,7 +128,7 @@ async def asyncio_detailed(
     product_id: UUID,
     *,
     client: AuthenticatedClient | Client,
-) -> Response[HTTPValidationError]:
+) -> Response[HTTPValidationError | ProductWithAttributes]:
     """Get product with attributes
 
      Retrieve a single product together with its assigned attribute values (e.g. size, color). Public
@@ -137,7 +143,7 @@ async def asyncio_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[HTTPValidationError]
+        Response[HTTPValidationError | ProductWithAttributes]
     """
 
     kwargs = _get_kwargs(
@@ -155,7 +161,7 @@ async def asyncio(
     product_id: UUID,
     *,
     client: AuthenticatedClient | Client,
-) -> HTTPValidationError | None:
+) -> HTTPValidationError | ProductWithAttributes | None:
     """Get product with attributes
 
      Retrieve a single product together with its assigned attribute values (e.g. size, color). Public
@@ -170,7 +176,7 @@ async def asyncio(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        HTTPValidationError
+        HTTPValidationError | ProductWithAttributes
     """
 
     return (

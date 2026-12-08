@@ -24,6 +24,39 @@ def suffix_titles(spec: dict) -> dict:
     return spec
 
 
+def drop_update_defaults(spec: dict) -> dict:
+    # Update schemas inherit field defaults from their create counterparts
+    # (e.g. ProductUpdate.stock default 1). The generator turns those into
+    # constructor defaults and always serializes them, so a partial update
+    # would silently overwrite the field. Update fields must default to UNSET.
+    for name, schema in spec.get("components", {}).get("schemas", {}).items():
+        if name.endswith("Update"):
+            for prop in schema.get("properties", {}).values():
+                prop.pop("default", None)
+    return spec
+
+
+def drop_nullable_ref_object_defaults(spec: dict) -> dict:
+    # openapi-python-client only accepts `default: null` on a nullable $ref
+    # (e.g. ProductWithDefaultPrice.prices has `default: {}`). Otherwise it
+    # drops the model, every model referencing it and the response parsers
+    # that use them, so successful responses come back as parsed=None.
+    for schema in spec.get("components", {}).get("schemas", {}).values():
+        for prop in schema.get("properties", {}).values():
+            refs = any("$ref" in option for option in prop.get("anyOf", []))
+            if refs and isinstance(prop.get("default"), dict):
+                del prop["default"]
+    return spec
+
+
+def normalize(spec: dict) -> dict:
+    return drop_nullable_ref_object_defaults(drop_update_defaults(suffix_titles(spec)))
+
+
+# The generator exits 0 even when it drops schemas or response parsers.
+GENERATOR_PROBLEMS = re.compile(r"^(WARNING|Unable to process)", re.MULTILINE)
+
+
 def find_package(out: Path) -> Path:
     # Depending on the generator version the package is either `out` itself
     # or a directory inside it.
@@ -41,9 +74,9 @@ def main() -> None:
     spec = json.loads(SPEC.read_text())
     with tempfile.TemporaryDirectory() as tmp:
         patched = Path(tmp) / "openapi.json"
-        patched.write_text(json.dumps(suffix_titles(spec)))
+        patched.write_text(json.dumps(normalize(spec)))
         out = Path(tmp) / "out"
-        subprocess.run(
+        result = subprocess.run(
             [
                 "openapi-python-client",
                 "generate",
@@ -57,8 +90,18 @@ def main() -> None:
                 str(out),
                 "--overwrite",
             ],
-            check=True,
+            check=False,
+            capture_output=True,
+            text=True,
         )
+        output = result.stdout + result.stderr
+        print(output)
+        result.check_returncode()
+        if GENERATOR_PROBLEMS.search(output):
+            raise SystemExit(
+                "openapi-python-client reported problems (see above); "
+                "the generated client would be incomplete. Fix them in normalize()."
+            )
         shutil.rmtree(PKG, ignore_errors=True)
         shutil.copytree(find_package(out), PKG)
         (PKG / "py.typed").touch()  # PEP 561 marker, not emitted by --meta none
